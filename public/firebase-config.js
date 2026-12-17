@@ -11,15 +11,15 @@
  */
 
 export const FIREBASE_CONFIG = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT_ID.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  storageBucket: 'YOUR_PROJECT_ID.firebasestorage.app',
-  messagingSenderId: 'YOUR_MESSAGING_SENDER_ID',
-  appId: 'YOUR_FIREBASE_APP_ID',
+  apiKey: 'AIzaSyCPFPR1JKiw52vh_hUBvfUB8Mrvxs53QGc',
+  authDomain: 'daily-news-35aa7.firebaseapp.com',
+  projectId: 'daily-news-35aa7',
+  storageBucket: 'daily-news-35aa7.firebasestorage.app',
+  messagingSenderId: '630537502795',
+  appId: '1:630537502795:web:e4b3f8f86c3d399f8e8dce',
 };
 
-export const VAPID_KEY = 'YOUR_WEB_PUSH_VAPID_KEY';
+export const VAPID_KEY = 'BMkMdzve2P8-CWEHjNNfGbaz02tlR1mv0FoMcd29ljELYf6RraJCt0WM1KLvY7uvt72M_lHnqwmPnTyLwNh8OZk';
 
 export function isFirebaseConfigured() {
   return Boolean(
