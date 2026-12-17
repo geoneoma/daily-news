@@ -1,0 +1,172 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model / Varsayilan Veri Modeli
+// ===============================================================
+//
+// IMPORTANT / ONEMLI:
+// Before deploying these rules in Firebase Console (or via Firebase CLI),
+// replace 'YOUR_GMAIL@gmail.com' in `isAppOwner()` below with the owner's
+// actual lowercase Google Sign-In Gmail address.
+//
+// Bu kurallari Firebase Console (veya Firebase CLI) uzerinden yayinlamadan once,
+// asagidaki `isAppOwner()` fonksiyonundaki 'YOUR_GMAIL@gmail.com' degerini
+// kendi gercek Gmail adresinizle (kucuk harflerle) degistirmeyi unutmayin.
+//
+// ---------------------------------------------------------------
+// Collection: app_settings
+// Document ID: global (single document: app_settings/global)
+// Fields:
+//   - emailEnabled: bool (required) - Daily email digest toggle
+//   - pushEnabled: bool (required) - Daily FCM push notification toggle
+//   - updatedAt: timestamp | non-empty string <= 64 chars (required)
+//
+// Access:
+//   - read (get, list), create, update: Single verified Google owner only
+//   - delete: Disallowed (prevents accidental deletion of preferences)
+//
+// ---------------------------------------------------------------
+// Collection: fcm_tokens
+// Document ID: {tokenId} (e.g., deterministic hash or device token doc ID)
+// Fields:
+//   - token: string, 20..512 chars (required) - FCM registration token
+//   - userAgent: string, max 512 chars (required) - Browser/device user agent
+//   - platform: string, max 64 chars (required) - Client platform string
+//   - subscribed: bool (required) - Client sets false; Admin SDK sets true
+//   - topic: string == 'daily_news' (optional) - Subscribed FCM topic
+//   - createdAt: timestamp | non-empty string <= 64 chars (required, immutable once set)
+//   - updatedAt: timestamp | non-empty string <= 64 chars (required)
+//   - subscribedAt: timestamp | non-empty string <= 64 chars (optional, set by Admin SDK)
+//
+// Access:
+//   - read (get, list), create, update, delete: Single verified Google owner only
+//   - Note: GitHub Actions uses Firebase Admin SDK (bypasses client rules)
+//     to read all tokens and set `subscribed: true`, `topic: 'daily_news'`,
+//     and `subscribedAt`.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions / Yardimci Fonksiyonlar
+    // ===============================================================
+
+    // Check if the user is authenticated via Firebase Auth
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is the single verified Google Sign-In owner.
+    // UYARI: Yayinlamadan once 'YOUR_GMAIL@gmail.com' adresini kendi Gmail
+    // adresinizle degistirin (orn. 'adiniz@gmail.com').
+    // WARNING: Replace 'YOUR_GMAIL@gmail.com' with your actual Gmail address
+    // before deploying these rules to Firebase.
+    function isAppOwner() {
+      return isAuthenticated() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'YOUR_GMAIL@gmail.com';
+    }
+
+    // Validate that all required fields exist on the resulting document
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema by rejecting any unexpected fields
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate Firestore timestamp or non-empty ISO/date string up to maxLen chars
+    function isValidTimestampOrString(value, maxLen) {
+      return value is timestamp ||
+             (value is string && value.size() > 0 && value.size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators / Alan Dogrulayicilari
+    // (Must be invoked on BOTH create and update)
+    // ===============================================================
+
+    function isValidAppSettings(data) {
+      let allowedFields = ['emailEnabled', 'pushEnabled', 'updatedAt'];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             data.emailEnabled is bool &&
+             data.pushEnabled is bool &&
+             isValidTimestampOrString(data.updatedAt, 64);
+    }
+
+    function isValidFcmToken(data) {
+      let allowedFields = [
+        'token',
+        'userAgent',
+        'platform',
+        'subscribed',
+        'topic',
+        'createdAt',
+        'updatedAt',
+        'subscribedAt'
+      ];
+      let requiredFields = [
+        'token',
+        'userAgent',
+        'platform',
+        'subscribed',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, requiredFields) &&
+             data.token is string &&
+             data.token.size() >= 20 &&
+             data.token.size() <= 512 &&
+             data.userAgent is string &&
+             data.userAgent.size() <= 512 &&
+             data.platform is string &&
+             data.platform.size() <= 64 &&
+             data.subscribed is bool &&
+             (!('topic' in data) || (data.topic is string && data.topic == 'daily_news')) &&
+             isValidTimestampOrString(data.createdAt, 64) &&
+             isValidTimestampOrString(data.updatedAt, 64) &&
+             (!('subscribedAt' in data) || isValidTimestampOrString(data.subscribedAt, 64));
+    }
+
+    // ===============================================================
+    // Collection Rules / Koleksiyon Kurallari
+    // ===============================================================
+
+    // Single global preferences document: app_settings/global
+    // Read (get, list), create, and update restricted to the single verified owner.
+    // Delete is explicitly blocked to prevent wiping global preferences.
+    match /app_settings/global {
+      allow read: if isAppOwner();
+      allow create: if isAppOwner() && isValidAppSettings(request.resource.data);
+      allow update: if isAppOwner() && isValidAppSettings(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Push notification registration tokens: fcm_tokens/{tokenId}
+    // Full CRUD restricted to the single verified owner.
+    // Note: Keep `createdAt` unchanged on client updates (e.g., omit `createdAt`
+    // or preserve existing `createdAt` when calling `setDoc(..., { merge: true })`).
+    match /fcm_tokens/{tokenId} {
+      allow read: if isAppOwner();
+      allow create: if isAppOwner() && isValidFcmToken(request.resource.data);
+      allow update: if isAppOwner() &&
+                       isValidFcmToken(request.resource.data) &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isAppOwner();
+    }
+
+    // ===============================================================
+    // Default Deny / Varsayilan Reddetme
+    // Deny all reads and writes to every other collection/document path.
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

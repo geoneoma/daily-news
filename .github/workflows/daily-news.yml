@@ -1,0 +1,86 @@
+name: Günlük Haber & Bildirim Boru Hattı
+
+on:
+  schedule:
+    # Her sabah saat 08:00 Europe/Istanbul (UTC+3 -> 05:00 UTC)
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+    inputs:
+      force_notify:
+        description: 'Hafta sonu olsa bile bülteni yayınla ve bildirim gönder'
+        type: boolean
+        default: false
+      simulate_day:
+        description: 'Gün modunu simüle et (test için)'
+        type: choice
+        default: 'auto'
+        options:
+          - auto
+          - weekday
+          - weekend
+          - monday
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-news-pipeline
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Bağımlılıkları yükle
+        run: npm ci
+
+      - name: GitHub Pages URL bilgisini hazırla
+        id: pages-meta
+        uses: actions/configure-pages@v5
+
+      - name: Haber boru hattını çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          GMAIL_TO: ${{ secrets.GMAIL_TO }}
+          SITE_URL: ${{ steps.pages-meta.outputs.base_url }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
+          SIMULATE_DAY: ${{ github.event.inputs.simulate_day || 'auto' }}
+        run: node pipeline/run.js
+
+      - name: Güncel arşivi repoya kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/archive-30d.json data/weekend-buffer.json
+          if git diff --cached --quiet; then
+            echo "Arşivde değişiklik yok."
+          else
+            git commit -m "chore(news): gunluk haber arsivi guncellendi [skip ci]"
+            git push
+          fi
+
+      - name: GitHub Pages paketini yükle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: GitHub Pages'e yayınla
+        id: deployment
+        uses: actions/deploy-pages@v4

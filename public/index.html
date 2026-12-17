@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b10" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Günlük Haberler</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icons/icon.svg" alt="" class="brand-logo" width="32" height="32" />
+        <div>
+          <h1 class="brand-title">Günlük Haberler</h1>
+          <div class="brand-subtitle" id="sync-status">Yükleniyor...</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-refresh" class="icon-btn" type="button" aria-label="Yenile" title="Yenile">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="Tema değiştir" title="Tema değiştir">
+          <svg id="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="btn-settings" class="icon-btn settings-btn" type="button" aria-label="Bildirim ve E-posta Ayarları" title="Ayarlar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="settings-dot" class="status-dot hidden"></span>
+        </button>
+      </div>
+    </header>
+
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+      Çevrimdışı mod — yerel bellekteki son arşiv gösteriliyor.
+    </div>
+
+    <section class="controls-sticky" aria-label="Tarih ve kategori filtreleri">
+      <div class="date-strip-row">
+        <div id="date-strip" class="h-scroll date-strip" role="tablist" aria-label="Tarih seçimi"></div>
+        <label class="date-picker-btn" title="Tarih seçici">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          <span>Tarih</span>
+          <input type="date" id="native-date-picker" aria-label="Takvimden tarih seç" />
+        </label>
+      </div>
+
+      <div id="category-bar" class="h-scroll category-bar" aria-label="Kategori filtreleri"></div>
+
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="search" placeholder="Haber, konu veya kaynak ara..." autocomplete="off" />
+          <button id="btn-clear-search" class="clear-search hidden" type="button" aria-label="Aramayı temizle">✕</button>
+        </div>
+      </div>
+    </section>
+
+    <main class="feed-main">
+      <section id="digest-card" class="digest-card hidden" aria-label="Günün özeti">
+        <div class="digest-head">
+          <span id="digest-badge" class="digest-badge">Günün Özeti</span>
+          <span id="digest-date-label" class="digest-date"></span>
+        </div>
+        <p id="digest-text" class="digest-text"></p>
+      </section>
+
+      <div id="articles-meta" class="articles-meta"></div>
+      <div id="articles-list" class="articles-list"></div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">🗞️</div>
+        <h2 id="empty-title">Haber bulunamadı</h2>
+        <p id="empty-desc">Seçili tarih veya filtre için kayıtlı haber yok.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Article Detail Bottom Sheet -->
+  <div id="detail-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="detail-badges">
+          <span id="detail-category" class="cat-pill"></span>
+          <span id="detail-weekend-tag" class="weekend-tag hidden">Hafta Sonu</span>
+        </div>
+        <button id="btn-close-detail" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body">
+        <div id="detail-source-time" class="detail-meta"></div>
+        <h2 id="detail-title" class="detail-title"></h2>
+        <p id="detail-original-title" class="detail-orig hidden"></p>
+        <p id="detail-summary" class="detail-summary"></p>
+      </div>
+      <div class="sheet-footer">
+        <a id="detail-link" href="#" target="_blank" rel="noopener noreferrer" class="primary-btn">
+          Orijinal Kaynağa Git ↗
+        </a>
+        <div class="secondary-actions">
+          <button id="detail-bookmark" class="secondary-btn" type="button">Kaydet</button>
+          <button id="detail-share" class="secondary-btn" type="button">Paylaş</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="settings-backdrop" class="sheet-backdrop hidden" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="settings-title" class="sheet-title">Bildirim &amp; E-posta Ayarları</h2>
+        <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Kapat">✕</button>
+      </div>
+      <div class="sheet-body settings-body">
+        <div id="firebase-unconfigured-box" class="notice-box hidden">
+          <strong>Firebase henüz bağlanmadı</strong>
+          <p>
+            Push bildirimleri ve uzaktan e-posta aç/kapat anahtarı için
+            <code>public/firebase-config.js</code> dosyasını doldurun. Detaylar <code>KURULUM.md</code> dosyasında.
+          </p>
+        </div>
+
+        <div id="auth-card" class="setting-card">
+          <div class="setting-info">
+            <div class="setting-label">Google Hesabı (Yönetici Kilidi)</div>
+            <div id="auth-status-text" class="setting-desc">Ayarları değiştirmek için giriş yapın.</div>
+          </div>
+          <button id="btn-google-signin" class="secondary-btn" type="button">Google ile Giriş</button>
+          <button id="btn-google-signout" class="secondary-btn hidden" type="button">Çıkış</button>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <div class="setting-label">Sabah 08:00 Push Bildirimi (FCM)</div>
+            <div id="push-status-text" class="setting-desc">Bu cihazı <code>daily_news</code> konusuna ekler.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-push" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <div class="setting-label">Günlük E-posta Özeti (Gmail)</div>
+            <div id="email-status-text" class="setting-desc">Sabah 08:00 özetini Gmail adresinize de yollar.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-email" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-info">
+            <div class="setting-label">Yerel Bellek &amp; 30 Günlük Arşiv</div>
+            <div id="cache-info-text" class="setting-desc">Hesaplanıyor...</div>
+          </div>
+          <button id="btn-clear-cache" class="secondary-btn" type="button">Yenile</button>
+        </div>
+
+        <div id="settings-feedback" class="settings-feedback hidden" role="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

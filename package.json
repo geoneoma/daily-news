@@ -1,0 +1,21 @@
+{
+  "name": "gunluk-haberler",
+  "version": "1.0.0",
+  "description": "Sifir maliyetli gunluk haber boru hatti (RSS/KAP/Gemini) + GitHub Pages PWA + FCM/Gmail bildirimleri",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "run:daily": "node pipeline/run.js",
+    "run:dry": "node pipeline/run.js --dry-run --skip-notify",
+    "test": "node --test pipeline/test/*.test.js",
+    "serve": "npx --yes serve public -l 4173"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0",
+    "firebase-admin": "^13.0.2",
+    "nodemailer": "^6.10.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
