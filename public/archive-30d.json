@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T10:02:07.474Z",
+  "generatedAt": "2026-12-17T11:06:42.222Z",
   "timezone": "Europe/Istanbul",
   "retentionDays": 30,
   "categories": [
@@ -38,8 +38,8 @@
     {
       "date": "2026-12-17",
       "isWeekendRollup": false,
-      "dailySummaryTr": "Sabah bülteninde toplam 23 gelişme derlendi (Otomotiv: 14, Elektrikli Araçlar: 8, OpenAI: 1). Detaylar ve orijinal kaynak bağlantıları aşağıda yer alıyor.",
-      "count": 23
+      "dailySummaryTr": "Sabah bülteninde toplam 2 gelişme derlendi (Elektrikli Araçlar: 2). Detaylar ve orijinal kaynak bağlantıları aşağıda yer alıyor.",
+      "count": 25
     },
     {
       "date": "2026-12-16",
@@ -79,6 +79,38 @@
     }
   ],
   "articles": [
+    {
+      "title": "BYD Denza Z Crushes Porsche's Nürburgring EV Record",
+      "summary": "The Denza Z Racing beats the Taycan Turbo GT by 4.569 seconds using road-legal tires and a single safety-driven roll cage.",
+      "url": "https://www.motor1.com/news/819172/denza-z-racing-nurburgring-record/",
+      "source": "Motor1 Global",
+      "category": "ev",
+      "lang": "en",
+      "publishedAt": "2026-12-17T10:30:00.000Z",
+      "id": "d155b54862033181",
+      "canonicalUrl": "https://motor1.com/news/819172/denza-z-racing-nurburgring-record",
+      "normalizedTitle": "byd denza z crushes porsche s nurburgring ev record",
+      "publishDate": "2026-12-17",
+      "titleTr": "BYD Denza Z Crushes Porsche's Nürburgring EV Record",
+      "summaryTr": "The Denza Z Racing beats the Taycan Turbo GT by 4.569 seconds using road-legal tires and a single safety-driven roll cage.",
+      "importance": 3
+    },
+    {
+      "title": "Renault And Geely Launch New Powertrain That Turns EVs Into Hybrids",
+      "summary": "The Horse joint venture is giving automakers a way to convert electric vehicles into hybrids without major platform modifications.",
+      "url": "https://www.motor1.com/news/819171/horse-powertrain-turns-evs-into-hybrids/",
+      "source": "Motor1 Global",
+      "category": "ev",
+      "lang": "en",
+      "publishedAt": "2026-12-17T10:12:20.000Z",
+      "id": "a644ed66c1e360f1",
+      "canonicalUrl": "https://motor1.com/news/819171/horse-powertrain-turns-evs-into-hybrids",
+      "normalizedTitle": "renault and geely launch new powertrain that turns evs into hybrids",
+      "publishDate": "2026-12-17",
+      "titleTr": "Renault And Geely Launch New Powertrain That Turns EVs Into Hybrids",
+      "summaryTr": "The Horse joint venture is giving automakers a way to convert electric vehicles into hybrids without major platform modifications.",
+      "importance": 3
+    },
     {
       "title": "Candela raises another €25 million to scale its flying electric ferries around the world",
       "summary": "Swedish electric boat maker Candela has raised another €25 million as it prepares to significantly ramp up production of its P-12 electric hydrofoil ferry, adding fresh capital at a time when the company appears to be shifting rapidly from demonstrating its technology to deploying it at commercial scale. more…",
