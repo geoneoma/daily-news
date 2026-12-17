@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T11:06:42.222Z",
+  "generatedAt": "2026-12-17T11:12:58.447Z",
   "timezone": "Europe/Istanbul",
   "retentionDays": 30,
   "categories": [
@@ -38,8 +38,8 @@
     {
       "date": "2026-12-17",
       "isWeekendRollup": false,
-      "dailySummaryTr": "Sabah bülteninde toplam 2 gelişme derlendi (Elektrikli Araçlar: 2). Detaylar ve orijinal kaynak bağlantıları aşağıda yer alıyor.",
-      "count": 25
+      "dailySummaryTr": "Sabah bülteninde toplam 1 gelişme derlendi (Elektrikli Araçlar: 1). Detaylar ve orijinal kaynak bağlantıları aşağıda yer alıyor.",
+      "count": 26
     },
     {
       "date": "2026-12-16",
@@ -79,6 +79,22 @@
     }
   ],
   "articles": [
+    {
+      "title": "This Compact All-In-One Powertrain Can Turn An EV Into A Hybrid Cheaply And Quickly",
+      "summary": "Horse Powertrain’s new F20 integrates a 2.0-liter gas engine, two electric motors, and a hybrid transmission.",
+      "url": "https://insideevs.com/news/819176/all-in-one-powertrain-turns-evs-to-hybrid-horse-f20/",
+      "source": "InsideEVs",
+      "category": "ev",
+      "lang": "en",
+      "publishedAt": "2026-12-17T11:06:13.000Z",
+      "id": "b6636fb38d75171a",
+      "canonicalUrl": "https://insideevs.com/news/819176/all-in-one-powertrain-turns-evs-to-hybrid-horse-f20",
+      "normalizedTitle": "this compact all in one powertrain can turn an ev into a hybrid cheaply and quickly",
+      "publishDate": "2026-12-17",
+      "titleTr": "This Compact All-In-One Powertrain Can Turn An EV Into A Hybrid Cheaply And Quickly",
+      "summaryTr": "Horse Powertrain’s new F20 integrates a 2.0-liter gas engine, two electric motors, and a hybrid transmission.",
+      "importance": 3
+    },
     {
       "title": "BYD Denza Z Crushes Porsche's Nürburgring EV Record",
       "summary": "The Denza Z Racing beats the Taycan Turbo GT by 4.569 seconds using road-legal tires and a single safety-driven roll cage.",
